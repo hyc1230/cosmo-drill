@@ -132,7 +132,8 @@
     },
     onSuccess:() => {
       console.log('成功发送请求至后端')
-      queryClient.invalidateQueries({queryKey:['users']})
+      // queryClient.invalidateQueries({queryKey:['users']})
+      navigateTo("/users")
     },
     onError:err => console.log('Error:',err)
   })

@@ -6,7 +6,7 @@ import { db } from '../../db'
 import { users } from '../../db/schema'
 import { eq } from 'drizzle-orm'
 import bcrypt from 'bcryptjs'
-import { getAllUsers, loginUser, registerUser } from '~~/server/services/auth'
+import { getAllUsers, loginUser, registerUser, getUserByName, changeUserInfo } from '~~/server/services/auth'
 
 export const authRouter = router({
   register: publicProcedure
@@ -80,5 +80,22 @@ export const authRouter = router({
     getAll: publicProcedure
     .query(async () => {
       return await getAllUsers()
+    }),
+
+    getUserByName: publicProcedure
+    .input(z.object({username: z.string()}))
+    .query(async ({input}) => {
+      return await getUserByName(input.username)
+    }),
+
+    changeUserInfo: publicProcedure
+    .input(z.object({
+      username: z.string(),
+      password: z.string(),
+      newUsername: z.string().min(3, "用户名至少3个字符"),
+      newPassword: z.string().min(6, "密码至少6个字符")
+    }))
+    .mutation(async ({input}) => {
+      return await changeUserInfo(input.username, input.password, input.newUsername, input.newPassword)
     })
 })
